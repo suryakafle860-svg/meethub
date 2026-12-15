@@ -1,0 +1,23 @@
+{
+  "name": "meethub",
+  "version": "2.0.0",
+  "description": "MeetHub — Connect • Call • Share. अडियो र भिडियो कल (WebRTC + Socket.IO, कोठा-आधारित, ४ जनासम्म)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "socket.io": "^4.7.5"
+  },
+  "keywords": [
+    "meethub",
+    "webrtc",
+    "video-call",
+    "audio-call",
+    "socket.io"
+  ],
+  "license": "MIT"
+}

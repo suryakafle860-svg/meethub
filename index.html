@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ne">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="theme-color" content="#171b22" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="MeetHub" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="meethub-favicon.png" type="image/png" />
+  <link rel="apple-touch-icon" href="meethub-icon-192.png" />
+  <title>MeetHub — Connect • Call • Share</title>
+  <link rel="stylesheet" href="meethub.css" />
+</head>
+<body>
+  <!-- ═════════ लबी: कल सुरु गर्नु अघि ═════════ -->
+  <main id="lobby" class="screen">
+    <section class="card">
+      <div class="lang-switch lobby-lang" role="group" data-i18n-aria="lang.label">
+        <button type="button" data-lang="ne">नेपाली</button>
+        <button type="button" data-lang="en">EN</button>
+      </div>
+
+      <header class="card-head brand">
+        <img class="brand-logo" src="meethub-logo.png" width="72" height="72" alt="MeetHub" />
+        <div>
+          <h1 class="wordmark">Meet<span>Hub</span></h1>
+          <p class="tagline">CONNECT • CALL • SHARE</p>
+        </div>
+      </header>
+      <p class="sub" data-i18n="lobby.sub"></p>
+
+      <div class="lobby-grid">
+        <div class="preview">
+          <video id="previewVideo" autoplay muted playsinline></video>
+          <div id="previewOff" class="preview-off hidden">
+            <span class="avatar" id="previewAvatar">?</span>
+            <span id="previewOffText"></span>
+          </div>
+          <div class="meter" data-i18n-title="lobby.meter"><i id="meterBar"></i></div>
+        </div>
+
+        <form id="joinForm" autocomplete="off" novalidate>
+          <label class="field">
+            <span data-i18n="lobby.name"></span>
+            <input id="nameInput" type="text" maxlength="30" data-i18n-placeholder="lobby.namePh" required />
+          </label>
+
+          <label class="field">
+            <span data-i18n="lobby.room"></span>
+            <div class="row">
+              <input id="roomInput" type="text" maxlength="32" placeholder="abc-defg-hij" spellcheck="false" required />
+              <button type="button" id="genRoom" class="btn icon-btn" data-i18n-title="lobby.newCode" data-i18n-aria="lobby.newCode" data-icon="shuffle"></button>
+            </div>
+            <small data-i18n="lobby.roomHint"></small>
+          </label>
+
+          <fieldset class="field">
+            <legend data-i18n="lobby.type"></legend>
+            <div class="segmented" role="radiogroup">
+              <label><input type="radio" name="mode" value="video" checked /><span data-i18n="lobby.video"></span></label>
+              <label><input type="radio" name="mode" value="audio" /><span data-i18n="lobby.audio"></span></label>
+            </div>
+          </fieldset>
+
+          <label class="field" id="micField">
+            <span data-i18n="lobby.mic"></span>
+            <select id="micSelect"></select>
+          </label>
+          <label class="field" id="camField">
+            <span data-i18n="lobby.cam"></span>
+            <select id="camSelect"></select>
+          </label>
+
+          <label class="check" id="ringField">
+            <input id="ringToggle" type="checkbox" checked />
+            <span>
+              <b data-i18n="lobby.ring"></b>
+              <small data-i18n="lobby.ringHint"></small>
+            </span>
+          </label>
+
+          <p id="lobbyError" class="error hidden" role="alert"></p>
+
+          <div class="row join-row">
+            <button type="button" id="retryMedia" class="btn hidden" data-i18n="lobby.retry"></button>
+            <button type="submit" id="joinBtn" class="btn btn-primary grow" data-i18n="lobby.join"></button>
+          </div>
+        </form>
+      </div>
+
+      <ul class="tips">
+        <li data-i18n="lobby.tip1"></li>
+        <li id="tipMax"></li>
+        <li data-i18n="lobby.tip3"></li>
+      </ul>
+    </section>
+  </main>
+
+  <!-- ═════════ कल स्क्रिन ═════════ -->
+  <section id="call" class="screen hidden">
+    <header class="topbar">
+      <div class="topbar-left">
+        <img class="topbar-logo" src="meethub-favicon.png" width="26" height="26" alt="MeetHub" />
+        <strong id="roomLabel" class="room-label"></strong>
+        <span id="timer" class="chip">00:00</span>
+        <span id="countChip" class="chip" data-i18n-title="call.participants"><span data-icon="users"></span> <b id="countText">1</b></span>
+        <span id="recChip" class="chip rec-chip hidden">● <span id="recTime">00:00</span></span>
+      </div>
+      <div class="topbar-right">
+        <span id="netBadge" class="chip net hidden"></span>
+        <div class="lang-switch" role="group" data-i18n-aria="lang.label">
+          <button type="button" data-lang="ne">नेपाली</button>
+          <button type="button" data-lang="en">EN</button>
+        </div>
+        <button id="copyLink" class="btn btn-small" data-i18n-title="call.invite"><span data-icon="copy"></span> <span class="btn-text" data-i18n="call.invite"></span></button>
+      </div>
+    </header>
+
+    <div class="stage">
+      <div id="grid" class="grid" data-count="1"></div>
+
+      <aside id="chatPanel" class="chat hidden" data-i18n-aria="call.chat">
+        <div class="chat-head">
+          <strong data-i18n="call.chat"></strong>
+          <button id="closeChat" class="btn icon-btn" data-i18n-aria="call.close" data-icon="x"></button>
+        </div>
+        <div id="chatLog" class="chat-log" aria-live="polite"></div>
+        <form id="chatForm" class="chat-form" autocomplete="off">
+          <input id="chatInput" type="text" maxlength="1000" data-i18n-placeholder="call.chatPh" />
+          <button class="btn btn-primary icon-btn" data-i18n-aria="call.send" data-icon="send"></button>
+        </form>
+      </aside>
+    </div>
+
+    <footer class="controls">
+      <button id="micBtn" class="ctl"></button>
+      <button id="camBtn" class="ctl"></button>
+      <button id="flipBtn" class="ctl hidden"></button>
+      <button id="screenBtn" class="ctl"></button>
+      <button id="recBtn" class="ctl"></button>
+      <button id="chatBtn" class="ctl"><span id="chatBadge" class="badge hidden">0</span></button>
+      <button id="leaveBtn" class="ctl danger"></button>
+    </footer>
+  </section>
+
+  <!-- ═════════ रिङ गर्दै (जोडिन खोज्नेले देख्ने) ═════════ -->
+  <div id="ringing" class="overlay hidden" role="dialog" aria-live="polite">
+    <div class="call-card">
+      <span class="avatar big pulse" id="ringAvatar">?</span>
+      <h2 data-i18n="ring.title"></h2>
+      <p class="room-name" id="ringRoom"></p>
+      <p class="muted" data-i18n="ring.sub"></p>
+      <div class="call-actions">
+        <button id="ringCancel" class="ctl danger" data-icon="phone"></button>
+      </div>
+      <p class="action-label" data-i18n="ring.cancel"></p>
+    </div>
+  </div>
+
+  <!-- ═════════ आउँदै गरेको कल (कोठामा भएकाले देख्ने) ═════════ -->
+  <div id="incoming" class="overlay hidden" role="alertdialog" aria-live="assertive">
+    <div class="call-card">
+      <span class="avatar big pulse" id="incAvatar">?</span>
+      <h2 data-i18n="incoming.title"></h2>
+      <p class="room-name" id="incName"></p>
+      <p class="muted" id="incSub"></p>
+      <p class="muted small" id="incMore"></p>
+      <div class="call-actions">
+        <div class="action">
+          <button id="declineBtn" class="ctl danger" data-icon="phone" data-i18n-aria="incoming.decline"></button>
+          <span class="action-label" data-i18n="incoming.decline"></span>
+        </div>
+        <div class="action">
+          <button id="acceptBtn" class="ctl accept" data-icon="phone" data-i18n-aria="incoming.accept"></button>
+          <span class="action-label" data-i18n="incoming.accept"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script type="module" src="main.js"></script>
+</body>
+</html>

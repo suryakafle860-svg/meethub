@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: meethub
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: MAX_PEERS
+        value: "6"
+      - key: METERED_DOMAIN
+        sync: false
+      - key: METERED_API_KEY
+        sync: false
